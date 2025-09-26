@@ -1,3 +1,6 @@
+import clsx from "clsx";
+import Card from "./ui/card.jsx";
+
 const pokemonListData = "__DATA_PLACEHOLDER__";
 
 const TypeBadge = ({ type }) => {
@@ -33,37 +36,11 @@ const TypeBadge = ({ type }) => {
 };
 
 function PokemonCard({ pokemon }) {
-  const [isHovered, setIsHovered] = useState(false);
-
-  const cardStyle = {
-    border: "1px solid #ddd",
-    borderRadius: "10px",
-    padding: "15px",
-    margin: "10px",
-    textAlign: "center",
-    width: "180px",
-    backgroundColor: "#fff",
-    color: "#333",
-    boxShadow: isHovered
-      ? "0 8px 16px rgba(0,0,0,0.2)"
-      : "0 2px 4px rgba(0,0,0,0.1)",
-    transform: isHovered ? "scale(1.05)" : "scale(1)",
-    transition: "all 0.2s ease-in-out",
-    fontFamily: "sans-serif",
-  };
-
-  const nameStyle = { textTransform: "capitalize", margin: "10px 0 5px 0" };
-  const infoSectionStyle = { marginTop: "10px", fontSize: "0.9em" };
-  const abilityListStyle = {
-    listStyle: "none",
-    padding: 0,
-    margin: "5px 0 0 0",
-    color: "#666",
-  };
+  const [isHovered, setIsHovered] = React.useState(false);
 
   return (
-    <div
-      style={cardStyle}
+    <Card
+      isHovered={isHovered}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -72,8 +49,13 @@ function PokemonCard({ pokemon }) {
         alt={pokemon.name}
         style={{ width: "96px", height: "96px" }}
       />
-      <h3 style={nameStyle}>{pokemon.name}</h3>
-      <div style={infoSectionStyle}>
+      <h3 style={{ textTransform: "capitalize", margin: "10px 0 5px 0" }}>
+        {pokemon.name}
+      </h3>
+      <div
+        className={clsx("info-section")}
+        style={{ marginTop: "10px", fontSize: "0.9em" }}
+      >
         <strong>Types:</strong>
         <div>
           {pokemon.types.map((type) => (
@@ -81,15 +63,25 @@ function PokemonCard({ pokemon }) {
           ))}
         </div>
       </div>
-      <div style={infoSectionStyle}>
+      <div
+        className={clsx("info-section")}
+        style={{ marginTop: "10px", fontSize: "0.9em" }}
+      >
         <strong>Abilities:</strong>
-        <ul style={abilityListStyle}>
+        <ul
+          style={{
+            listStyle: "none",
+            padding: 0,
+            margin: "5px 0 0 0",
+            color: "#666",
+          }}
+        >
           {pokemon.abilities.map((ability) => (
             <li key={ability}>{ability}</li>
           ))}
         </ul>
       </div>
-    </div>
+    </Card>
   );
 }
 

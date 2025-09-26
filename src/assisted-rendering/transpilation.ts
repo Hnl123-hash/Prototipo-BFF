@@ -1,25 +1,25 @@
 import path from "path";
 import fs from "fs/promises";
 import * as babel from "@babel/core";
+import esbuild from "esbuild";
 import { reactHooksTranspilation } from "./react-hooks-transpilation";
 
-export const transpileJSXToJS = async (
-  file: string,
-  filePath: string
-): Promise<string> => {
-  const componentName = path.basename(file, ".jsx");
+export const transpileJSXToJS = async (filePath: string): Promise<string> => {
+  const componentName = path.basename(filePath, ".jsx");
+  console.log(`- Bundling: ${componentName}.jsx`);
 
-  console.log(`- Transpilando: ${file}`);
-  const jsxCode = await fs.readFile(filePath, "utf-8");
-  const jsxCodeWithoutHooks = reactHooksTranspilation(jsxCode);
-
-  const result = await babel.transformAsync(jsxCodeWithoutHooks, {
-    presets: ["@babel/preset-react"],
+  const result = await esbuild.build({
+    entryPoints: [filePath],
+    bundle: true,
+    write: false,
+    format: "esm",
+    platform: "browser",
+    jsx: "transform",
+    jsxFactory: "React.createElement",
+    jsxFragment: "React.Fragment",
+    //minify: true,
   });
 
-  if (!result?.code) {
-    throw new Error(`Falha ao transpilar o componente "${componentName}".`);
-  }
-
-  return result?.code;
+  const code = new TextDecoder().decode(result.outputFiles[0].contents);
+  return code;
 };

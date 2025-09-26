@@ -8,19 +8,26 @@ const componentsDir = path.join(process.cwd(), "src", "assisted-components");
 export const primeCacheWithTranspiledComponents = async () => {
   console.log("🚀 Iniciando aquecimento do cache de componentes...");
   try {
-    const componentFiles = await fs.readdir(componentsDir);
+    const allFiles = await fs.readdir(componentsDir, { recursive: true });
+    const entryPoints = allFiles
+      .filter(
+        (file) =>
+          path.extname(file.toString()) === ".jsx" &&
+          !file.toString().includes("ui/")
+      )
+      .map((file) => path.join(componentsDir, file.toString()));
 
-    for (const file of componentFiles) {
-      if (path.extname(file) === ".jsx") {
-        try {
-          const componentName = path.basename(file, ".jsx");
-          transpiledComponentCache.set(
-            componentName,
-            await transpileJSXToJS(file, path.join(componentsDir, file))
-          );
-        } catch (error) {
-          console.error(`❌ Erro ao transpilar o componente "${file}":`, error);
-        }
+    for (const entryPoint of entryPoints) {
+      try {
+        transpiledComponentCache.set(
+          path.basename(entryPoint, ".jsx"),
+          await transpileJSXToJS(entryPoint)
+        );
+      } catch (error) {
+        console.error(
+          `❌ Erro ao transpilar o componente "${entryPoint}":`,
+          error
+        );
       }
     }
     console.log("✅ Cache de componentes aquecido com sucesso!");
