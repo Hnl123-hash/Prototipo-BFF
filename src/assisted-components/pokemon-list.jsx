@@ -1,5 +1,6 @@
 import clsx from "clsx";
 import Card from "./ui/card.jsx";
+import { useState } from "react";
 
 const pokemonListData = "__DATA_PLACEHOLDER__";
 
@@ -36,13 +37,27 @@ const TypeBadge = ({ type }) => {
 };
 
 function PokemonCard({ pokemon }) {
-  const [isHovered, setIsHovered] = React.useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+
+  const handleClick = () => {
+    // 1. Cria um evento customizado. O nome 'assistido:pokemon:selecionado' é nosso "contrato".
+    const event = new CustomEvent("assistido:pokemon:selecionado", {
+      detail: pokemon, // 2. O 'detail' é o payload, carregando os dados do pokémon clicado.
+      bubbles: true, // Permite que o evento "borbulhe" pela árvore DOM.
+      composed: true, // Permite que o evento cruze a fronteira do Shadow DOM (boa prática).
+    });
+
+    // 3. Dispara o evento no objeto 'window', tornando-o global.
+    window.dispatchEvent(event);
+    console.log(`Evento disparado para: ${pokemon.name}`);
+  };
 
   return (
     <Card
       isHovered={isHovered}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
+      onClick={handleClick}
     >
       <img
         src={pokemon.imageUrl}

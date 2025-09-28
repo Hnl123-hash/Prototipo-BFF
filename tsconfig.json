@@ -1,12 +1,13 @@
 {
   "compilerOptions": {
-    "target": "es2016",                  // Compile down to modern, widely supported JavaScript.
-    "module": "commonjs",               // Use the standard Node.js module system.
-    "rootDir": "./src",                 // Where your source TypeScript files are.
-    "outDir": "./dist",                 // Where the compiled JavaScript will go.
-    "esModuleInterop": true,            // Allows for cleaner imports (e.g., import express from 'express').
+    "target": "es2016", // Compile down to modern, widely supported JavaScript.
+    "module": "commonjs", // Use the standard Node.js module system.
+    "rootDir": "./src", // Where your source TypeScript files are.
+    "outDir": "./dist", // Where the compiled JavaScript will go.
+    "esModuleInterop": true, // Allows for cleaner imports (e.g., import express from 'express').
     "forceConsistentCasingInFileNames": true,
-    "strict": true,                     // Enforces strict type-checking.
-    "skipLibCheck": true                // Skip type checking of declaration files.
+    "strict": true, // Enforces strict type-checking.
+    "skipLibCheck": true, // Skip type checking of declaration files.
+    "resolveJsonModule": true // Allow importing JSON files as modules.
   }
 }

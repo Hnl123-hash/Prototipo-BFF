@@ -1,9 +1,6 @@
 import express, { Request, Response } from "express";
 import cors from "cors"; // Importe o cors
-import {
-  primeCacheWithTranspiledComponents,
-  transpiledComponentCache,
-} from "./assisted-rendering/cache-priming";
+import { primeCacheWithTranspiledComponents } from "./assisted-rendering/cache-priming";
 import { fetchPokemonListData } from "./fetchs/fetch-pokemons";
 import { hydrationAndFetching } from "./assisted-rendering/hidration";
 
@@ -16,12 +13,14 @@ app.get(
   "/api/componente-assistido/:componentName",
   async (req: Request, res: Response) => {
     const { componentName } = req.params;
+    const clientFramework = req.headers["x-client-framework"];
     console.log(`Requisição recebida para o componente: ${componentName}`);
 
     try {
       const finalCode = await hydrationAndFetching(
         fetchPokemonListData,
-        "pokemon-list"
+        "pokemon-list",
+        clientFramework === "standalone"
       );
 
       res.setHeader("Content-Type", "application/javascript; charset=utf-8");

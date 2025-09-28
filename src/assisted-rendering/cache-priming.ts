@@ -1,8 +1,9 @@
 import path from "path";
 import fs from "fs/promises";
-import { transpileJSXToJS } from "./transpilation";
+import { globalBundling, standaloneBundling } from "./transpilation";
 
-export const transpiledComponentCache = new Map<string, string>();
+export const standaloneComponentCache = new Map<string, string>();
+export const globalReactComponentCache = new Map<string, string>();
 const componentsDir = path.join(process.cwd(), "src", "assisted-components");
 
 export const primeCacheWithTranspiledComponents = async () => {
@@ -19,9 +20,24 @@ export const primeCacheWithTranspiledComponents = async () => {
 
     for (const entryPoint of entryPoints) {
       try {
-        transpiledComponentCache.set(
+        standaloneComponentCache.set(
           path.basename(entryPoint, ".jsx"),
-          await transpileJSXToJS(entryPoint)
+          await standaloneBundling(entryPoint)
+        );
+        console.log(
+          `- Componente "${path.basename(
+            entryPoint
+          )}" empacotado para standalone.`
+        );
+
+        globalReactComponentCache.set(
+          path.basename(entryPoint, ".jsx"),
+          await globalBundling(entryPoint)
+        );
+        console.log(
+          `- Componente "${path.basename(
+            entryPoint
+          )}" empacotado para global React.`
         );
       } catch (error) {
         console.error(

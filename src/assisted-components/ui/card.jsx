@@ -1,4 +1,4 @@
-function Card({ children, onMouseEnter, onMouseLeave, isHovered }) {
+function Card({ children, onMouseEnter, onMouseLeave, isHovered, onClick }) {
   const cardStyle = {
     border: "1px solid #ddd",
     borderRadius: "10px",
@@ -14,6 +14,7 @@ function Card({ children, onMouseEnter, onMouseLeave, isHovered }) {
     transform: isHovered ? "scale(1.05)" : "scale(1)",
     transition: "all 0.2s ease-in-out",
     fontFamily: "sans-serif",
+    cursor: "pointer",
   };
 
   return (
@@ -21,6 +22,7 @@ function Card({ children, onMouseEnter, onMouseLeave, isHovered }) {
       style={cardStyle}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
+      onClick={onClick}
     >
       {children}
     </div>

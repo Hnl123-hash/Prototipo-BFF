@@ -1,7 +1,16 @@
-import { transpiledComponentCache } from "./cache-priming";
+import {
+  globalReactComponentCache,
+  standaloneComponentCache,
+} from "./cache-priming";
 
-export const hydrationAndFetching = async (fetchFn: () => Promise<any>, componentName: string) => {
-  const transpiledTemplate = transpiledComponentCache.get(componentName);
+export const hydrationAndFetching = async (
+  fetchFn: () => Promise<any>,
+  componentName: string,
+  standaloneBundling: boolean
+) => {
+  const transpiledTemplate = standaloneBundling
+    ? standaloneComponentCache.get(componentName)
+    : globalReactComponentCache.get(componentName);
   const fetchData = await fetchFn();
 
   if (!transpiledTemplate) {
@@ -9,9 +18,9 @@ export const hydrationAndFetching = async (fetchFn: () => Promise<any>, componen
   }
 
   const finalCode = transpiledTemplate.replace(
-        '"__DATA_PLACEHOLDER__"',
-        JSON.stringify(fetchData)
-      );
+    '"__DATA_PLACEHOLDER__"',
+    JSON.stringify(fetchData)
+  );
 
   return finalCode;
 };

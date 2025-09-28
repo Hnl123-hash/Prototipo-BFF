@@ -1,10 +1,24 @@
 import path from "path";
-import fs from "fs/promises";
-import * as babel from "@babel/core";
-import esbuild from "esbuild";
+import esbuild, { Plugin } from "esbuild";
+import dependenciesMap from "../../dependencies-map.json";
 import { reactHooksTranspilation } from "./react-hooks-transpilation";
 
-export const transpileJSXToJS = async (filePath: string): Promise<string> => {
+const selectiveBundlingPlugin = (manifest: any): Plugin => ({
+  name: "selective-bundling-resolver",
+  setup(build) {
+    const externalPackages = Object.keys(manifest.imports);
+    build.onResolve({ filter: /.*/ }, (args) => {
+      if (externalPackages.includes(args.path)) {
+        return {
+          path: manifest.imports[args.path as keyof typeof manifest.imports],
+          external: true,
+        };
+      }
+    });
+  },
+});
+
+export const globalBundling = async (filePath: string): Promise<string> => {
   const componentName = path.basename(filePath, ".jsx");
   console.log(`- Bundling: ${componentName}.jsx`);
 
@@ -17,7 +31,31 @@ export const transpileJSXToJS = async (filePath: string): Promise<string> => {
     jsx: "transform",
     jsxFactory: "React.createElement",
     jsxFragment: "React.Fragment",
-    //minify: true,
+    external: ["react", "react/jsx-runtime"],
+  });
+
+  let code = new TextDecoder().decode(result.outputFiles[0].contents);
+  code = code.replace(
+    /import\s+.*\s+from\s+['"]react(\/jsx-runtime)?['"];/g,
+    ""
+  );
+
+  return reactHooksTranspilation(code);
+};
+
+export const standaloneBundling = async (filePath: string): Promise<string> => {
+  const componentName = path.basename(filePath, ".jsx");
+  console.log(`- Bundling: ${componentName}.jsx`);
+
+  const result = await esbuild.build({
+    entryPoints: [filePath],
+    bundle: true,
+    write: false,
+    format: "esm",
+    platform: "browser",
+    jsx: "transform",
+    external: ["react", "react/jsx-runtime"],
+    plugins: [selectiveBundlingPlugin(dependenciesMap)],
   });
 
   const code = new TextDecoder().decode(result.outputFiles[0].contents);
